@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Be My Valentine 💖</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Comic Sans MS", cursive;
+        overflow: hidden;
+      }
+
+      /* ---------- Password Overlay ---------- */
+      #passwordOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        overflow: hidden;
+      }
+
+      #passwordOverlay input {
+        padding: 12px 20px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+        border: 2px solid #b30059;
+        margin-bottom: 15px;
+        text-align: center;
+        z-index: 1;
+        position: relative;
+      }
+
+      #passwordOverlay button {
+        padding: 12px 25px;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 25px;
+        background-color: #ff4d88;
+        color: white;
+        cursor: pointer;
+        z-index: 1;
+        position: relative;
+      }
+
+      #errorMsg {
+        color: red;
+        font-size: 1rem;
+        margin-top: 10px;
+        z-index: 1;
+        position: relative;
+      }
+
+      /* Overlay floating hearts */
+      .heart {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: red;
+        transform: rotate(45deg);
+        animation: floatUp linear infinite;
+      }
+      .heart::before,
+      .heart::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: red;
+        border-radius: 50%;
+      }
+      .heart::before {
+        top: -10px;
+        left: 0;
+      }
+      .heart::after {
+        left: 10px;
+        top: 0;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) rotate(45deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-120vh) rotate(45deg);
+          opacity: 0;
+        }
+      }
+
+      /* YES explosion hearts - bigger pop */
+      .burstHeart {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: pink;
+        transform: scale(0) rotate(45deg); /* start tiny */
+        border-radius: 0;
+        z-index: 2000;
+        pointer-events: none;
+        animation:
+          popBurst 1s forwards,
+          sparkle 1s forwards;
+      }
+
+      .burstHeart::before,
+      .burstHeart::after {
+        content: "";
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: pink;
+        border-radius: 50%;
+      }
+
+      .burstHeart::before {
+        top: -7.5px;
+        left: 0;
+      }
+      .burstHeart::after {
+        left: 7.5px;
+        top: 0;
+      }
+
+      @keyframes popBurst {
+        0% {
+          transform: scale(0) rotate(0deg);
+          opacity: 1;
+        }
+        30% {
+          transform: scale(2) rotate(90deg);
+          opacity: 1;
+        } /* big pop */
+        100% {
+          transform: translate(var(--x), var(--y)) scale(1.2) rotate(360deg);
+          opacity: 1;
+        }
+      }
+
+      @keyframes sparkle {
+        0% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+      }
+
+      /* NO button broken heart */
+      .brokenHeart {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: red;
+        transform: rotate(45deg);
+        pointer-events: none;
+        z-index: 1500;
+        animation: fall 1s forwards;
+      }
+      .brokenHeart::before,
+      .brokenHeart::after {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: red;
+        border-radius: 50%;
+      }
+      .brokenHeart::before {
+        top: -6px;
+        left: 0;
+      }
+      .brokenHeart::after {
+        left: 6px;
+        top: 0;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translate(0, 0) rotate(45deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(calc(var(--dx, 0px)), calc(var(--dy, 50px)))
+            rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Valentine page */
+      .container {
+        text-align: center;
+        padding: 20px;
+        display: none;
+      }
+      h1 {
+        color: #b30059;
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        min-height: 3em;
+      }
+      video {
+        width: min(250px, 70vw);
+        margin: 20px 0;
+        border-radius: 15px;
+      }
+      .buttons {
+        margin-top: 20px;
+        position: relative;
+      }
+      button.valBtn {
+        padding: 12px 28px;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      #yesBtn {
+        background-color: #ff4d88;
+        color: white;
+        margin-right: 20px;
+      }
+      #noBtn {
+        background-color: #999;
+        color: white;
+        position: relative;
+        transition:
+          left 0.1s,
+          top 0.1s;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="passwordOverlay">
+      <input
+        type="password"
+        id="passwordInput"
+        placeholder="Enter password 💖"
+      />
+      <button id="passwordBtn">Open 💘</button>
+      <p id="errorMsg"></p>
+    </div>
+
+    <div class="container" id="main">
+      <h1 id="typingText"></h1>
+      <video
+        id="teddyVid"
+        src="teddydil.mp4"
+        autoplay
+        loop
+        muted
+        playsinline
+      ></video>
+      <div class="buttons">
+        <button id="yesBtn" class="valBtn">YES 💖</button>
+        <button id="noBtn" class="valBtn">NO 😝</button>
+      </div>
+    </div>
+
+    <script>
+      const PASSWORD = "031225";
+
+      const overlay = document.getElementById("passwordOverlay");
+      const passwordInput = document.getElementById("passwordInput");
+      const passwordBtn = document.getElementById("passwordBtn");
+      const errorMsg = document.getElementById("errorMsg");
+      const main = document.getElementById("main");
+      const heartSound = document.getElementById("heartSound");
+
+      passwordBtn.addEventListener("click", () => {
+        if (passwordInput.value === PASSWORD) {
+          overlay.style.display = "none";
+          main.style.display = "block";
+        } else {
+          errorMsg.textContent = "Incorrect password! 💔";
+          passwordInput.value = "";
+        }
+      });
+      passwordInput.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") passwordBtn.click();
+      });
+
+      // Typing effect
+      const text = "Will you be my Valentine? 💝";
+      const typingText = document.getElementById("typingText");
+      let index = 0;
+      function typeEffect() {
+        if (index < text.length) {
+          typingText.textContent += text.charAt(index);
+          index++;
+          setTimeout(typeEffect, 80);
+        }
+      }
+      typeEffect();
+
+      // NO button
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      function moveNoButton() {
+        const padding = 10;
+        const x =
+          Math.random() * (window.innerWidth - noBtn.offsetWidth - padding);
+        const y =
+          Math.random() * (window.innerHeight - noBtn.offsetHeight - padding);
+        leaveBrokenHeart(
+          noBtn.offsetLeft + noBtn.offsetWidth / 2,
+          noBtn.offsetTop + noBtn.offsetHeight / 2,
+        );
+        noBtn.style.position = "fixed";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+      }
+      let noActivated = false;
+      noBtn.addEventListener("mouseover", () => {
+        if (!noActivated) noActivated = true;
+        moveNoButton();
+      });
+      noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        if (!noActivated) noActivated = true;
+        moveNoButton();
+        setTimeout(moveNoButton, 80);
+      });
+
+      function leaveBrokenHeart(x, y) {
+        const heart = document.createElement("div");
+        heart.className = "brokenHeart";
+        heart.style.left = x + "px";
+        heart.style.top = y + "px";
+        heart.style.setProperty("--dx", Math.random() * 40 - 20 + "px");
+        heart.style.setProperty("--dy", 50 + Math.random() * 30 + "px");
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1000);
+      }
+
+      yesBtn.addEventListener("click", (e) => {
+        // heartSound.currentTime=0;
+        // heartSound.play();   // Removed sound
+        for (let i = 0; i < 20; i++) createBurstHeart(e.clientX, e.clientY);
+        document.body.style.background = "white";
+        main.innerHTML = `
+    <h1>YAYYY!! 💘🥰</h1>
+    <video src="both.mp4" autoplay loop muted playsinline></video>
+    <h1>I love you baby💞</h1>
+  `;
+      });
+
+      function createBurstHeart(x, y) {
+        const heart = document.createElement("div");
+        heart.className = "burstHeart";
+        heart.style.left = x + "px";
+        heart.style.top = y + "px";
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * 150 + 50;
+        const dx = Math.cos(angle) * distance + "px";
+        const dy = Math.sin(angle) * distance - 150 + "px";
+        heart.style.setProperty("--x", dx);
+        heart.style.setProperty("--y", dy);
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1000);
+      }
+
+      window.addEventListener("resize", () => {
+        if (noActivated) moveNoButton();
+      });
+
+      // Overlay floating hearts
+      function createOverlayHeart() {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+        overlay.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }
+      setInterval(createOverlayHeart, 300);
+    </script>
+  </body>
+</html>
